@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Management System - Dr. Canoza Clinic</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <div id="login-section" class="container">
+        <div class="card login-card">
+            <h2>System Login</h2>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="login()">Login</button>
+        </div>
+    </div>
+
+    <div id="app-section" style="display:none;">
+        <header>
+            <div class="header-left">
+                <h2 id="realtime-clock"></h2>
+                <p id="current-date"></p>
+            </div>
+            <div class="header-right">
+                <span>Welcome, Admin</span>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card">Total: <span id="count-total">0</span></div>
+            <div class="stat-card">New: <span id="count-new">0</span></div>
+            <div class="stat-card">Old: <span id="count-old">0</span></div>
+            <div class="stat-card">Follow-up: <span id="count-followup">0</span></div>
+            <div class="stat-card highlight">Today's Follow-up: <span id="count-today">0</span></div>
+        </div>
+
+        <nav>
+            <button onclick="showPage('entry-page')">New Patient Entry</button>
+            <button onclick="showPage('record-page')">Patients Record Profile</button>
+        </nav>
+
+        <div id="entry-page" class="page">
+            <form id="patient-form">
+                <h3>--- Patient Information ---</h3>
+                <div class="grid">
+                    <div class="field">
+                        <label>Patient Status</label>
+                        <select id="patient_status" required>
+                            <option value="New">New</option>
+                            <option value="Old">Old</option>
+                            <option value="Follow-up">Follow-up</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Last Name</label><input type="text" id="lname" required></div>
+                    <div class="field"><label>First Name</label><input type="text" id="fname" required></div>
+                    <div class="field"><label>Birthday</label><input type="date" id="birthday"></div>
+                    <div class="field"><label>Age</label><input type="number" id="age" required></div>
+                    <div class="field">
+                        <label>Barangay</label>
+                        <select id="barangay">
+                            <option>Calabasa</option><option>Dampulan (Poblacion)</option><option>Don Mariano Marcos (Poblacion)</option>
+                            <option>Hilera</option><option>Imbunia</option><option>Imelda Poblacion</option><option>Lambakin</option>
+                            <option>Langla</option><option>Magsalisi</option><option>Malabon-Kaingin</option><option>Marawa</option>
+                            <option>Niyugan</option><option>Ocampo-Rivera District (Poblacion)</option><option>Pakul</option>
+                            <option>Pamacpacan</option><option>Pinanggaan</option><option>Putlod</option><option>San Jose</option>
+                            <option>San Josef (Nabao)</option><option>San Pablo</option><option>San Roque</option><option>San Vicente</option>
+                            <option>Santa Rita</option><option>Santo Tomas North</option><option>Santo Tomas South</option><option>Sapang</option><option>Ulanin-Pitak</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Contact Number</label><input type="number" id="contact"></div>
+                    <div class="field"><label>Time of Arrival</label><input type="time" id="arrival_time"></div>
+                    <div class="field"><label>Medical History</label><input type="text" id="medical_history" placeholder="e.g. Hypertension"></div>
+                </div>
+
+                <h3>--- Vital Signs ---</h3>
+                <div class="grid">
+                    <div class="field"><label>Blood Pressure</label><input type="text" id="bp"></div>
+                    <div class="field"><label>Heart Rate</label><input type="number" id="hr"></div>
+                    <div class="field"><label>O2 Saturation</label><input type="number" id="o2"></div>
+                    <div class="field"><label>Temperature</label><input type="number" step="0.1" id="temp"></div>
+                    <div class="field"><label>Weight (kg)</label><input type="number" id="weight"></div>
+                    <div class="field"><label>Height (cm)</label><input type="number" id="height"></div>
+                </div>
+
+                <h3>--- Clinical Notes ---</h3>
+                <textarea id="complaint" placeholder="Chief Complaint"></textarea>
+                <textarea id="medications" placeholder="Medications"></textarea>
+                <textarea id="diagnosis" placeholder="Diagnosis"></textarea>
+
+                <h3>--- Plan & Follow-up ---</h3>
+                <div class="grid">
+                    <div class="field"><label>Test Results</label><input type="text" id="test_results"></div>
+                    <div class="field"><label>Plans</label><input type="text" id="plans"></div>
+                    <div class="field"><label>Next Follow-up</label><input type="date" id="next_followup"></div>
+                    <div class="field"><label>Remarks</label><input type="text" id="remarks"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="btn-save" onclick="saveRecord()" class="btn-save">Save Record</button>
+                    <button type="button" id="btn-update" onclick="updateRecord()" class="btn-save" style="display:none; background: #8e44ad;">Update Record</button>
+                    <button type="button" onclick="clearForm()" class="btn-clear">Clear Form</button>
+                    <button type="button" onclick="downloadExcel()" class="btn-excel">Download Excel Record File</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="record-page" class="page" style="display:none;">
+            <div class="record-header">
+                <h3>Patients Record Profile</h3>
+                <input type="text" id="search-bar" placeholder="Search patient name or barangay..." onkeyup="filterRecords()">
+            </div>
+            <div class="table-container">
+                <table id="patient-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Barangay</th>
+                            <th>Next Follow-up</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="record-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-modal" class="modal">
+        <div class="modal-content chart-print-area">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            
+            <div class="clinic-header">
+                <h2>DR. CANOZA <span style="color: #2c3e50;">MEDICAL AND DIAGNOSTIC CLINIC</span></h2>
+                <p>VELARDE ST. BRGY SAPANG JAEN, NUEVA ECIJA 3109</p>
+            </div>
+
+            <div class="patient-details-grid">
+                <div class="row"><strong>Patient ID:</strong> <span id="v-id"></span></div>
+                <div class="row">
+                    <div class="col"><strong>Name:</strong> <span id="v-name"></span></div>
+                    <div class="col"><strong>Sex:</strong> <span>Male</span></div>
+                </div>
+                <div class="row">
+                    <div class="col"><strong>Birthday:</strong> <span id="v-bday">---</span></div>
+                    <div class="col"><strong>Age:</strong> <span id="v-age"></span></div>
+                    <div class="col"><strong>Marital Status:</strong> <span>Married</span></div>
+                </div>
+                <div class="row"><strong>Address:</strong> <span id="v-address"></span></div>
+                <div class="row"><strong>Contact Number:</strong> <span id="v-contact"></span></div>
+                <div class="row"><strong>Medical History:</strong> <span id="v-history">---</span></div>
+                <div class="row"><strong>Current Medications:</strong> <span id="v-current-meds"></span></div>
+            </div>
+
+            <table class="vitals-table">
+                <thead>
+                    <tr>
+                        <th width="30%">VITAL SIGNS</th>
+                        <th width="5%">SOAP</th>
+                        <th>DETAILS</th>
+                        <th>REMARKS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Height: <span id="v-height"></span></td><td>S ></td><td rowspan="4" id="v-complaint"></td><td rowspan="4" id="v-remarks"></td></tr>
+                    <tr><td>Weight: <span id="v-weight"></span></td><td>O ></td></tr>
+                    <tr><td>Blood Pressure: <span id="v-bp"></span></td><td>A ></td></tr>
+                    <tr><td>Heart Rate: <span id="v-hr"></span></td><td>P ></td></tr>
+                    <tr><td>Temperature: <span id="v-temp"></span></td><td colspan="3"><strong>Rx Medical Prescriptions:</strong><br><span id="v-prescriptions"></span></td></tr>
+                </tbody>
+            </table>
+            
+            <div class="no-print" style="margin-top: 20px;">
+                <button onclick="window.print()" style="background: #27ae60; color: white; padding: 10px; cursor: pointer; border-radius: 5px; border: none;">Print Patient Chart</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
